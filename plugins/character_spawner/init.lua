@@ -756,7 +756,7 @@ plugin:Operator({
 
 		local targets = ctx.Selection
 		if #targets == 0 then
-			targets = { ctx.Edit.Create("Character") }
+			targets = { ctx.Edit:Create("Character") }
 		end
 
 		for _, target: Instance in targets do
