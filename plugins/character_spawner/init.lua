@@ -1016,6 +1016,7 @@ plugin:Operator({
 
 		local targets = ctx.Selection
 		if #targets == 0 then
+			-- targets = { ctx.Edit:Create("Character") } -- bugged. The documentation LIES!!!
 			targets = { spawnCharacter(ctx) }
 		end
 
