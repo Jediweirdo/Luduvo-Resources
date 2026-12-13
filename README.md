@@ -19,6 +19,12 @@ Plugins aren't allowed to make prefabs. ctx.Edit sucks. Grass is green. So this 
 
 It works ok, but ctx.Edit still sucks so there's a lot of components that are not exportable due to random middle fingers indube to you by the big man himself. The process of making this has really reminded me how messy components can be in Luduvo.
 
+## Tools
+
+### Roblox animation exporter
+
+Export a saved Roblox R6 KeyframeSequence as a Luduvo-ready GLB. [Setup and download](tools/roblox_animation_exporter/README.md).
+
 ## Shaders
 
 ### Rainbow Outliner
