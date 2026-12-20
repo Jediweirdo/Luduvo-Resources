@@ -2,7 +2,7 @@
 
 World.DefineComponent("State", "", { Scope = "Server" })
 
-local characterState = require("./characterState")
+local characterState = require("./Shared/state")
 local events = characterState.Events
 local net = events.Net
 

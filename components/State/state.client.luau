@@ -2,7 +2,7 @@
 
 World.DefineComponent("State", "", { Scope = "Client" })
 
-local characterState = require("./characterState")
+local characterState = require("./Shared/state")
 local events = characterState.Events
 local net = events.Net
 
@@ -135,15 +135,6 @@ local function fromReplicated(entityOrState: Entity | StateHandle, name: string?
 
     return state
 end
-
-World.PlayerListTeams = {
-  Names = {"Team1", "Team2"}
-  Ids = {1, 2},
-  Colors = {
-    Color.fromRGB(255, 0, 0), -- This is the color red
-    Color.fromRGB(0, 0, 255) -- This is the color blue
-  }
-}
 
 return {
     fromReplicated = fromReplicated,
