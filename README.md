@@ -3,6 +3,15 @@ Luduvo stuff that others might find neat
 
 Since this is a personal project, all pretenses of trying in this readme have been thrown out the window
 
+## Luduvo-adjacent tools
+
+These aren't made in Luduvo's scripting API, but they were made with Luduvo in mind so I'll put them here
+
+### Roblox & Blender -> Luduvo Animation Exporter
+
+Did you know that Luduvo supports native animation? But only with special r6 rigs... Well, this converts the rigs for you. Check it out here:
+https://luduvo-animation-exporter.jediweirdo.workers.dev/
+
 ## Plugins
 
 ### Character Spawner
@@ -28,3 +37,25 @@ This shader outlines objects with a rainbow color gradient that can be rotated v
 ### Mirror
 
 It's a Mirror! But useless! Because it only reflects the skybox! I make it in 30 mintues! Because I didn't know what I was doing! I still don't know what I'm doing! Why am I ending every sentence with an exclamation mark?! I don't know!
+
+### Material-Based Outliner
+
+So, a problem with using the Outliner shader library Luduvo gives is that there is no way to make it not fade depending on the transparency of the object. The solution? Reimplement the outliner as a sepraate material that you slap on top of the object! Its currently broken because r58 changed a bunch of stuff, but it worked wonders when it was alive for 3 days lol.
+
+I'll get around to fixing it one day
+
+## Components
+
+### Health
+
+I made this on a whim at the beginning of r58, since literally none of the core libraries outside the bare minimum absolute essentials (the menu and chat) got rewritten in the new API. r59 has since reintroduced it, so yipee
+
+### Seat2 (the sequel)
+
+But what they HAVEN'T reintroduced was seats. Still missing to this day. It's pretty easy to make too, so idk what the holdup was on this one
+
+Called Seat2 because they still have "Seat" reserved in the engine despite it not working at all
+
+### State
+
+Pretty proud of this one. It's a general-purpose state machine! Create new states, listen for when states enter and exit, enable/disable states, delete states, and even bind inputs to activate them! All state-related cleanup (including InputAction) is handled for you and is triggered when you remove the component. Also comes with proper syncing/replication across the client and server for server-owned objects! Use .fromReplicated on the client and the State machine will handle all the actual networking. 
