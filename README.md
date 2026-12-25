@@ -1,4 +1,4 @@
-# Jedi's Luduvo Resources
+# Jedi's Luduvo Resources (Merry Christmas!)
 Luduvo stuff that others might find neat
 
 Since this is a personal project, all pretenses of trying in this readme have been thrown out the window
