@@ -2,6 +2,8 @@
 -- specialized only for the right hand. This animates regardless of
 -- where... for better or worse
 
+-- CURRENTLY BROKEN!!!1
+local tools = require("@luduvo/tools")
 -- Add this as an attachment to the tool and it should work
 local BODY_PARTS = {
     "RightArm",
@@ -11,22 +13,22 @@ local BODY_PARTS = {
     "RightLeg",
     "LeftLeg",
 }
-local bodyPart = BODY_PARTS[self.Tool.gripHand] -- move this inside the functions if the tool placement gets updated dynamically
+local bodyPart = BODY_PARTS[self.Tool.GripHand] -- move this inside the functions if the tool placement gets updated dynamically
 
 self.Equipped:Connect(function()
-    local character = self:FindAncestorWithComponent("Character")
-    if not character or character.PoseOffset[bodyPart].X == 90 then return end
+    local character = self:FindAncestor(Component.Character)
+    local limb = character:Find(bodyPart.Name)
+    if not character or limb.LimbPose.Rotation == 90 then return end
 
     character.AnimLayers[7] = {
         clip = "idle",
         speed = 0,
-        mask = game.Animation.Part[bodyPart],
+        mask = Animation.Part[bodyPart],
         loop = true,
         weight = 1
     }
 
-    local equipTween = game.Tween.TweenProperty(character.PoseOffset, bodyPart, Vector3.new(90, 0, 0), 1)
-    equipTween:Play()
+    local equipTween = Tween.Play(limb, Component.LimbPose.Rotation, Vector3.new(90, 0, 0), 1)
 
     equipTween.Finished:Connect(function()
         character.AnimLayers[7] = nil
@@ -34,11 +36,11 @@ self.Equipped:Connect(function()
 end)
 
 self.Unequipped:Connect(function()
-    local character = self:FindAncestorWithComponent("Character")
-    if not character or character.PoseOffset[bodyPart].X == 0 then return end
+    local character = self:FindAncestor(Component.Character)
+    local limb = character:Find(bodyPart.Name)
+    if not character or limb.LimbPose.Rotation == 0 then return end
 
     character.AnimLayers[7] = nil
 
-    local equipTween = game.Tween.TweenProperty(character.PoseOffset, bodyPart, Vector3.new(0, 0, 0), 1)
-    equipTween:Play()
+    Tween.Play(limb, Component.LimbPose.Rotation, Vector3.new(0, 0, 0), 1)
 end)

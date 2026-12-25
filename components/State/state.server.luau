@@ -73,13 +73,10 @@ local function onSubscribe(player: Entity, data: { Entity: Entity?, SubState: bo
 
     local state = characterState.GetCurrent(entity)
     sendState(player, entity, state, data.Generation)
-    if state then
-        local action = characterState.GetBindingEntity(entity, state.Name)
-        if action then
-            Net.SendTo(player, net.UpdateBindings, {
-                Entity = entity, StateName = state.Name, Action = action, Generation = data.Generation,
-            })
-        end
+    for name, action in characterState.GetBindingEntities(entity) do
+        Net.SendTo(player, net.UpdateBindings, {
+            Entity = entity, StateName = name, Action = action, Generation = data.Generation,
+        })
     end
 end
 

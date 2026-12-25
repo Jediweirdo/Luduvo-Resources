@@ -1,3 +1,5 @@
+-- CURRENTLY BROKEN!!!!
+
 -- This is the tag used to identify stuff you want to outline. Chae it to whatever you want
 local TAG: string = "selected"
 -- Change this to the material ID you set in materialDefiner.server.lua

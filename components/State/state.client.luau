@@ -62,22 +62,23 @@ events.Local.StateReset:Connect(function(entity)
     end
 end)
 
-Net.On(updateState, function(data)
+Net.On(updateState, function(data: { Entity: Entity?, Generation: number, StateName: string, Enabled: boolean, IsTransition: boolean })
     local entity = data.Entity
     if not entity then return end
+
     local entitySubscription = entitySubscriptions[entity]
     if entitySubscription and entitySubscription.Generation == data.Generation then
-        characterState.ApplyReplicated(toServerEntity(entity), data.StateName, data.Enabled, data.IsTransition)
+        characterState.ApplyCrippled(toServerEntity(entity), data.StateName, data.Enabled, data.IsTransition)
     end
 end)
 
-Net.On(updateBindings, function(data)
+Net.On(updateBindings, function(data: { Entity: Entity?, Action: Entity?, Generation: number, StateName: string })
     local entity, action = data.Entity, data.Action
     if not entity or not action then return end
 
     local entitySubscription = entitySubscriptions[entity]
     if entitySubscription and entitySubscription.Generation == data.Generation then
-        characterState.ApplyReplicatedBinding(toServerEntity(entity), data.StateName, toServerEntity(action))
+        characterState.ApplyCrippledBinding(toServerEntity(entity), data.StateName, toServerEntity(action))
     end
 end)
 
@@ -90,8 +91,7 @@ local function convertToServerEntity(entityOrState: Entity | StateHandle): chara
     return toServerEntity(entityOrState)
 end
 
-local function new(entityOrState: Entity | StateHandle, name: string?, activate: boolean?): State
-    local state = characterState.new(convertToServerEntity(entityOrState), name)
+local function onLocalState(state: State)
     local entity = toNormalEntity(state.Entity)
     local entitySubscription = entitySubscriptions[entity]
 
@@ -103,15 +103,9 @@ local function new(entityOrState: Entity | StateHandle, name: string?, activate:
         end
     end
 
-    if activate then
-        state:Enter()
-    end
-
-    return state
 end
 
-local function fromReplicated(entityOrState: Entity | StateHandle, name: string?): CrippledState
-    local state = characterState.fromReplicated(convertToServerEntity(entityOrState), name)
+local function onReplicatedState(state: CrippledState)
     local entity = toNormalEntity(state.Entity)
     local entitySubscription = entitySubscriptions[entity]
 
@@ -133,12 +127,50 @@ local function fromReplicated(entityOrState: Entity | StateHandle, name: string?
         end
     end
 
-    return state
 end
 
+local function overrideBinding(serverAction: characterState.ServerEntity, kind: InputActionKind, serverBinding: characterState.StateBindingInit)
+    local action = toNormalEntity(serverAction)
+    assert(action.InputBinding, "[StateManager] No input bindings were made on the server in this binding!")
+
+    local input = assert(action.InputAction, "[StateManager] The provided entity does not have an InputAction component!")
+    assert(input.Kind == kind, "[StateManager] Crippled States cannot change input kinds!")
+
+    local binding = serverBinding :: InputBindingInit
+    local fields = Component.InputBinding
+
+    action:Override(fields.Inputs, binding.Inputs or {})
+    action:Override(fields.Negative, binding.Negative or {})
+    action:Override(fields.Up, binding.Up or {})
+    action:Override(fields.Down, binding.Down or {})
+    action:Override(fields.Left, binding.Left or {})
+    action:Override(fields.Right, binding.Right or {})
+    action:Override(fields.Stick, binding.Stick)
+    action:Override(fields.UIButton, binding.UIButton)
+    action:Override(fields.Keybind, binding.Keybind)
+
+    return function()
+        action:ClearOverride(fields.Inputs)
+        action:ClearOverride(fields.Negative)
+        action:ClearOverride(fields.Up)
+        action:ClearOverride(fields.Down)
+        action:ClearOverride(fields.Left)
+        action:ClearOverride(fields.Right)
+        action:ClearOverride(fields.Stick)
+        action:ClearOverride(fields.UIButton)
+        action:ClearOverride(fields.Keybind)
+    end
+end
+
+characterState.ConfigureClient(onLocalState, onReplicatedState, overrideBinding)
+
 return {
-    fromReplicated = fromReplicated,
-    new = new,
+    fromReplicated = function(entityOrState: Entity | StateHandle, name: string?): CrippledState
+        return characterState.fromReplicated(convertToServerEntity(entityOrState), name)
+    end,
+    new = function(entityOrState: Entity | StateHandle, name: string?, activate: boolean?): State
+        return characterState.new(convertToServerEntity(entityOrState), name, activate)
+    end,
     Set = function(entity: Entity, state: string | StateHandle, isReplicated: boolean?)
         characterState.Set(toServerEntity(entity), state, isReplicated)
     end,
@@ -148,8 +180,8 @@ return {
     SetStateEnabled = function(entity: Entity, name: string, enabled: boolean)
         characterState.SetStateEnabled(toServerEntity(entity), name, enabled)
     end,
-    Bind = function(entity: Entity, name: string, kind: InputActionKind, binding: InputBindingInit)
-        return characterState.BindInput(toServerEntity(entity), name, kind, (binding :: unknown) :: characterState.StateBindingInit)
+    Bind = function(entity: Entity, name: string, kind: InputActionKind, binding: InputBindingInit, scope: (string | StateHandle)?)
+        return characterState.BindInput(toServerEntity(entity), name, kind, (binding :: unknown) :: characterState.StateBindingInit, scope)
     end,
     Reset = function(entity: Entity)
         characterState.Reset(toServerEntity(entity))

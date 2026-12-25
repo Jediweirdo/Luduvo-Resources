@@ -12,7 +12,7 @@ These aren't made in Luduvo's scripting API, but they were made with Luduvo in m
 Did you know that Luduvo supports native animation? But only with special r6 rigs... Well, this converts the rigs for you. Check it out here:
 https://luduvo-animation-exporter.jediweirdo.workers.dev/
 
-## Plugins
+## Plugins (all broken in Luduvo 58+)
 
 ### Character Spawner
 
@@ -32,13 +32,13 @@ It works ok, but ctx.Edit still sucks so there's a lot of components that are no
 
 ### Rainbow Outliner
 
-This shader outlines objects with a rainbow color gradient that can be rotated via some looping luau code and parameter editing. It also comes with an auto-applier that's supposed to apply the shader to all tagged objects in the scene automatically but it doesn't work well. Be sure to replace that `MATERIAL_ID_OFFSET` with the actual latest material ID in your game. You can do that by making a new material, copying its offset, and then deleting it (if you couldn't tell the code is hacky as heck)
+This shader outlines objects with a rainbow color gradient that can be rotated via some looping luau code and parameter editing. It also comes with an auto-applier that's supposed to apply the shader to all tagged objects in the scene automatically but it doesn't work well. Since API 58 made it so you don't need to give it an ID to define a new material, the code is CONSIDERABLY less hacky! Thank you Igor
 
-### Mirror
+### Mirror (useless in Luduvo 58+)
 
 It's a Mirror! But useless! Because it only reflects the skybox! I make it in 30 mintues! Because I didn't know what I was doing! I still don't know what I'm doing! Why am I ending every sentence with an exclamation mark?! I don't know!
 
-### Material-Based Outliner
+### Material-Based Outliner (broken in Luduvo 58+)
 
 So, a problem with using the Outliner shader library Luduvo gives is that there is no way to make it not fade depending on the transparency of the object. The solution? Reimplement the outliner as a sepraate material that you slap on top of the object! Its currently broken because r58 changed a bunch of stuff, but it worked wonders when it was alive for 3 days lol.
 
@@ -56,6 +56,10 @@ But what they HAVEN'T reintroduced was seats. Still missing to this day. It's pr
 
 Called Seat2 because they still have "Seat" reserved in the engine despite it not working at all
 
+### BirdEyeLens
+
+Ever wanted a camera that watched the player from afar? This is the component for you! While the default is a top down bird's eye view, you can easily make it a 2D side view camera too just by adjusting the pitch setting to be `math.rad(-90)`. It also comes with customizable settings for distance, field of view, locking zoom/orbit INDEPENDENTLY, and more!
+
 ### State
 
-Pretty proud of this one. It's a general-purpose state machine! Create new states, listen for when states enter and exit, enable/disable states, delete states, and even bind inputs to activate them! All state-related cleanup (including InputAction) is handled for you and is triggered when you remove the component. Also comes with proper syncing/replication across the client and server for server-owned objects! Use .fromReplicated on the client and the State machine will handle all the actual networking. 
+Pretty proud of this one. It's a general-purpose hierarical state machine! Create new parent and substates, listen for when states enter and exit, enable/disable states, delete states, and even bind inputs to activate them! All state-related cleanup (including InputAction when you define a scope) is handled for you and is triggered when you remove the component. Also comes with proper syncing/replication across the client and server for server-owned objects! Use .fromReplicated on the client and the State machine will handle all the actual networking.
